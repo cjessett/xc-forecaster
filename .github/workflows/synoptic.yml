@@ -1,0 +1,63 @@
+name: Issued synoptic comparison
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/synoptic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: morning-triangle-replay
+  cancel-in-progress: false
+jobs:
+  fill:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install uv==0.13.15
+          uv sync --locked
+          uv run --offline --locked pytest -q
+      - uses: actions/download-artifact@v4
+        with:
+          name: calendar-profiles
+          path: inputs/calendar
+          run-id: 50655216833
+          github-token: ${{ github.token }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: synoptic
+          key: issued-synoptic-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: issued-synoptic-v1-
+      - name: Report restored snapshots before replay
+        run: |
+          for source in HRRR GFS; do
+            mkdir -p "synoptic/$source"
+            count=$(find "synoptic/$source" -name '????-??-??.json' -type f | wc -l)
+            echo "$source restored $count snapshots. Replay validates each before use." >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Extract issued synoptic fields
+        id: replay
+        timeout-minutes: 105
+        run: uv run --locked --with eccodes==2.50.1 python -m xc.forecast.synoptic inputs/calendar synoptic
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.replay.outcome != 'skipped'
+        with:
+          name: issued-synoptics
+          path: synoptic/
+          retention-days: 30
+      - uses: actions/cache/save@v4
+        if: always() && steps.replay.outcome != 'skipped'
+        with:
+          path: synoptic
+          key: issued-synoptic-v1-${{ github.run_id }}-${{ github.run_attempt }}
