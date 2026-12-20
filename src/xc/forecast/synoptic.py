@@ -7,7 +7,7 @@ import json
 import sys
 
 from xc.forecast.triangle_replay import cycle, retry
-from xc.forecast.window import plan
+from xc.forecast.global_replay import schedule
 from xc.forecast.calendar_fill import calendar
 from xc.verification.distance_rank import read_issue
 
@@ -18,9 +18,12 @@ FIELDS = ("height_fall", "cooling_500", "offshore", "closure", "gradient")
 INDICES = {}
 
 
-def slot(source, day, early):
-    issue, _, cutoff, _ = plan(source, day, False)
-    lead = (cycle(day)[1] if source == "HRRR" else 90) - 3*early
+def slot(source, day, early, offset=3):
+    if source == "HRRR":
+        issue, lead, cutoff = cycle(day)
+    else:
+        issue, lead, cutoff, _ = schedule(day,offset)
+    lead -= 3*early
     if source == "HRRR":
         url = (f"https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.{issue:%Y%m%d}/conus/"
                f"hrrr.t06z.wrfprsf{lead:02d}.grib2")
@@ -47,9 +50,9 @@ def spans(index, source, early):
     return result
 
 
-def fetch(source, day, early):
+def fetch(source, day, early, offset=3):
     import eccodes as ec
-    issue, valid, cutoff, url = slot(source, day, early)
+    issue, valid, cutoff, url = slot(source, day, early, offset)
     index, stamp = retry(url+".idx")
     if not issue <= stamp <= cutoff:
         raise ValueError("late index")
@@ -81,9 +84,9 @@ def fetch(source, day, early):
     return dict(url=url, available=stamp.isoformat(), **values)
 
 
-def contrasts(source, day, pair):
+def contrasts(source, day, pair, offset=3):
     for early, row in enumerate(pair):
-        issue, _, cutoff, url = slot(source,day,early)
+        issue, _, cutoff, url = slot(source,day,early,offset)
         if (row["url"] != url or not issue <= datetime.fromisoformat(row["available"]) <= cutoff
                 or any(len(row[k]) != len(SITES) or not all(map(isfinite,row[k]))
                        for k in ("zt" if early else "ztp"))):

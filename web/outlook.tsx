@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react'
 
 type Match={day:string,km:number,distance:number}
 type Model='HRRR'|'GFS'
-type Card={source:Model,day:string}&({status:'unavailable'}|{
+type Card={source:Model,day:string,offset:number}&({status:'unavailable'}|{
  status:'experimental',issue:string,valid:string,available:string,rank:number,below:number,
  days:number,wind:number,temperature:number,closest:Match[],exceptional:Match[]
 })
@@ -20,9 +20,10 @@ function Matches({items}:{items:Match[]}){
 function Panel({card}:{card:Card}){
  const morning=card.source==='HRRR'
  return <article className="panel">
- <div className="horizon"><b>{morning?'Morning':'Three days ahead'}</b><small>{card.source}</small></div>
+ <div className="horizon"><b>{card.offset===0?'Today':card.offset===1?'Tomorrow':card.offset+' days ahead'}</b><small>{card.source}</small></div>
  <h2>{dayName(card.day)}</h2>
  {card.status==='unavailable'?<p role="status">No verified forecast for this issue. Check the archive for past dates.</p>:<>
+ {card.offset!==(morning?0:3)&&<p className="transfer">Uses the {morning?'same-day':'three-day'} model outside its tested forecast range.</p>}
  <div className="rank"><span>Relative XC potential</span><strong>{card.rank}<small> / 100</small></strong></div>
  <div className="meter" aria-hidden="true"><div style={{width:card.rank+'%'}}/></div>
  <p>Ranks above {card.below} of {card.days} past triangle days.</p>
@@ -38,6 +39,33 @@ function Panel({card}:{card:Card}){
  </article>
 }
 
+function Timeline({cards}:{cards:Card[]}){
+ const days=[...new Set(cards.map(c=>c.day))]
+ const [selected,choose]=useState(days[0])
+ const active=days.includes(selected)?selected:days[0]
+ return <>
+ <section className="timeline" id="daily-list" aria-label="Daily XC potential">
+ <h2>Daily XC potential <small>out of 100</small></h2>
+ <p>Choose a date for details. Today and tomorrow show both models.</p>
+ <div className="dates">{days.map(day=>{
+  const items=cards.filter(c=>c.day===day)
+  const weekday=dayName(day).split(',')[0]
+  const stamp=new Date(day+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})
+  return <button key={day} type="button" aria-pressed={active===day} onClick={()=>{
+    choose(day)
+    if(window.matchMedia('(max-width: 780px)').matches)
+     requestAnimationFrame(()=>document.getElementById('daily-detail')?.scrollIntoView({block:'start'}))
+   }}>
+   <span>{weekday}</span><b>{stamp}</b>
+   {items.map(c=><span className="value" key={c.source}><small>{c.source}</small><b>{c.status==='experimental'?c.rank:'—'}</b></span>)}
+  </button>
+ })}</div>
+ <p>Only today’s HRRR and day 3 GFS have been backtested at these lead times. Treat longer leads as tentative.</p>
+ </section>
+ <div id="daily-detail" className="grid forecasts" aria-live="polite">{cards.filter(c=>c.day===active).map(c=><Panel key={c.source+c.day} card={c}/>)}</div>
+ </>
+}
+
 export function Outlook(){
  const [data,set]=useState<Feed|null>(),[today,update]=useState(localDay)
  useEffect(()=>{
@@ -45,7 +73,7 @@ export function Outlook(){
    if(!r.ok)throw Error()
    return r.json()
   }).then((v:Feed)=>{
-   if(v.cards?.length!==2||v.cards.some(c=>c.status==='experimental'&&
+   if(!Array.isArray(v.cards)||!v.cards.length||v.cards.some(c=>c.status==='experimental'&&
     (!Number.isFinite(c.rank)||c.rank<0||c.rank>100||!Array.isArray(c.closest)||!Array.isArray(c.exceptional))))throw Error()
    set(v)
   }).catch(()=>set(null))
@@ -61,9 +89,10 @@ export function Outlook(){
  {data===undefined?<p role="status">Checking forecast issues…</p>:!data?<p role="alert">Forecast unavailable. <a href="#archive">Browse the archive</a></p>:
  data.as_of!==today?<section role="alert">Forecast out of date. Last update {data.as_of} Pacific. <a href="#archive">Browse the archive</a></section>:<>
  <p className="intro">Updated {clock(data.generated)} PT · The score ranks forecast conditions against recorded triangle days. It isn’t a probability or a distance estimate.</p>
- <div className="grid forecasts">{data.cards.map(c=><Panel key={c.source} card={c}/>)}</div>
+ <Timeline key={data.as_of} cards={data.cards}/>
+ <a className="backdays" href="#daily-list" onClick={e=>{e.preventDefault();document.querySelector<HTMLButtonElement>('.dates [aria-pressed=true]')?.focus();document.getElementById('daily-list')?.scrollIntoView()}}>↑ All forecast dates</a>
  <section className="guide"><h2>Reading the outlook</h2>
- <p>Each model compares its forecast with earlier seasons from the same model. Higher scores indicate a stronger signal for recorded triangles over 100 km. The morning model uses ridge conditions. The three-day model also considers cooling at 500 mb.</p>
+ <p>Each model compares its forecast with earlier seasons from the same model. Higher scores indicate a stronger signal for recorded triangles over 100 km. HRRR uses ridge conditions. GFS also considers cooling at 500 mb.</p>
  <p>Matches show the best triangle recorded in Ridgecast for each similar forecast. The over-100 km list deliberately selects exceptional outcomes. The nearest days may still differ substantially. Open a date to see the historical weather analysis.</p>
  <a href="https://github.com/cjessett/xc-forecaster/blob/main/docs/results/cooling.md">Review the backtest ↗</a></section>
  </>}

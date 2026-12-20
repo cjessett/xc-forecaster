@@ -19,7 +19,7 @@ from xc.forecast import gfs, ifs
 
 
 def schedule(day, offset):
-    if offset not in (3, 5, 7):
+    if type(offset) is not int or not 0 <= offset <= 15:
         raise ValueError("unexpected lead")
     valid = datetime.fromisoformat(day+"T18:00:00+00:00")
     issue = (valid-timedelta(days=offset)).replace(hour=0)
