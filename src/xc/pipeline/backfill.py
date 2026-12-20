@@ -7,6 +7,8 @@ import secrets
 import tempfile
 from datetime import UTC, date, datetime, timedelta
 from hashlib import sha256
+from functools import partial
+from urllib.error import HTTPError
 from pathlib import Path
 
 
@@ -74,7 +76,7 @@ def load(path):
     return json.loads(gzip.decompress(path.read_bytes()))
 
 
-def collect(root, source, day, point, hours, surface):
+def collect(root, source, day, point, hours, surface, *, shared=None):
     if source == "synoptic":
         def cached(t, p):
             y, x = grid(p)
@@ -96,6 +98,9 @@ def collect(root, source, day, point, hours, surface):
         data = _download(url)
         write(path, data)
         return data
+
+    if shared is not None:
+        fetch = shared
 
     if source == "surface":
         rows, _ = surface_day(day, point, fetch=fetch)
@@ -159,6 +164,56 @@ def run(root, dates, providers, point, hours, *, parsed=None, revision=None, rea
     return results
 
 
+def corridor_estimate(dates, providers, hours, points):
+    result = estimate(dates, providers, hours)
+    tiles = {(p["y"] // 150, p["x"] // 150) for p in points.values()}
+    cells = {grid(p) for p in points.values()}
+    for name, costs in result.items():
+        costs["cold_bytes"] *= len(cells if name == "synoptic" else tiles)
+        costs["storage_bytes"] *= len(points)
+    return result
+
+
+def corridor(root, dates, providers, points, hours, *, parsed=None, revision=None):
+    """Process points serially, sharing each day's HRRR objects by URL.
+
+    A provider fetches distinct field URLs concurrently within one point.
+    Missing keys are remembered only for this pass so a later run retries.
+    """
+    results = []
+    for day in dates:
+        cache = root / "pending" / "corridor" / str(day)
+        absent = set()
+
+        def shared(url):
+            path = cache / sha256(url.encode()).hexdigest()
+            if path.exists():
+                return path.read_bytes()
+            if url in absent:
+                raise HTTPError(url, 404, "missing during this pass", None, None)
+            try:
+                data = _download(url)
+            except HTTPError as error:
+                if error.code == 404:
+                    absent.add(url)
+                raise
+            write(path, data)
+            return data
+
+        reader = partial(collect, shared=shared)
+        batch = []
+        for key, point in points.items():
+            flights = parsed if key == "santa_barbara" else None
+            batch.extend(run(root, [day], providers, point, hours, reader=reader,
+                             parsed=flights, revision=revision))
+        results.extend(batch)
+        if all(r["status"] in ("cached", "saved") for r in batch):
+            for path in cache.glob("*"):
+                if path.is_file():
+                    path.unlink()
+    return results
+
+
 def snapshots(folder, revision, dates):
     years = {day.year for day in dates}
     annual = [json.loads((folder / f"history-{year}.json").read_text()) for year in sorted(years)]
@@ -175,7 +230,9 @@ def main():
     parser.add_argument("--providers", nargs="+", choices=COST, default=["surface"])
     parser.add_argument("--profile-hours", nargs="+", type=int, choices=range(5, 19),
                         default=list(range(5, 19)))
-    parser.add_argument("--point", default="santa_barbara", choices=load_points()[0])
+    locations = parser.add_mutually_exclusive_group()
+    locations.add_argument("--point", default="santa_barbara", choices=load_points()[0])
+    locations.add_argument("--corridor", action="store_true")
     parser.add_argument("--root", type=Path, default=Path("data/history"))
     parser.add_argument("--snapshots", type=Path)
     parser.add_argument("--revision")
@@ -189,11 +246,16 @@ def main():
     providers = [p for p in COST if p in sources]
     if args.snapshots and (args.point != "santa_barbara" or not args.revision or "surface" not in sources):
         parser.error("snapshot join requires Santa Barbara surface and --revision")
-    print(json.dumps(estimate(dates, providers, hours)), flush=True)
+    points = load_points()[0]
+    plan = (corridor_estimate(dates, providers, hours, points) if args.corridor
+            else estimate(dates, providers, hours))
+    print(json.dumps(plan), flush=True)
     if args.execute:
         parsed = snapshots(args.snapshots, args.revision, dates) if args.snapshots else None
-        records = run(args.root, dates, providers, load_points()[0][args.point], hours,
-                      parsed=parsed, revision=args.revision)
+        execute = corridor if args.corridor else run
+        locations = points if args.corridor else points[args.point]
+        records = execute(args.root, dates, providers, locations, hours,
+                          parsed=parsed, revision=args.revision)
         if any(r["status"] in ("failed", "partial") for r in records):
             raise SystemExit(1)
 
