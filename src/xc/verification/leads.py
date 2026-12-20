@@ -31,7 +31,7 @@ def later(path):
     return result
 
 
-def assess(reference, targets, methods, *, shortlist=True):
+def assess(reference, targets, methods, *, shortlist=True, transform=None, diagnostics=None):
     """Fit on original offset only. Target rows never enter calibration."""
     if len({r["day"] for r in targets})!=len(targets):
         raise ValueError("duplicate forecast")
@@ -45,6 +45,8 @@ def assess(reference, targets, methods, *, shortlist=True):
             raise ValueError("insufficient support")
         if max(r["day"] for r in train)>=min(r.get("issue",r["day"])[:10] for r in test):
             raise ValueError("reference overlaps issue")
+        if transform is not None:
+            train,test = transform(train,test)
         recorded = [i for i,r in enumerate(test) if r["km"] is not None]
         if shortlist and len(recorded)<10:
             raise ValueError("insufficient shortlist")
@@ -62,6 +64,8 @@ def assess(reference, targets, methods, *, shortlist=True):
                     events.setdefault(r["day"],{})[name] = flag
                     totals[name]["top"] += int(i in top)
                 totals[name][{None:"unknown",0:"false",1:"hits"}[event]] += int(flag)
+    if diagnostics is not None:
+        diagnostics.update(events)
     counts = Counter(label(r["km"]) for r in targets)
     result = {}
     for name,t in totals.items():
