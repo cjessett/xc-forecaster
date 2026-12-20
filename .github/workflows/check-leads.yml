@@ -56,29 +56,12 @@ jobs:
           path: inputs/leads
           run-id: 50687773470
           github-token: ${{ github.token }}
-      - name: Retry only the single missing March 13 day-14 forecast
-        run: |
-          uv run --locked --with eccodes==2.50.1 python - <<'PY'
-          from xc.forecast.leads import global_row, validate
-          import json
-          from pathlib import Path
-          day = "2026-03-13"
-          path = Path("inputs/leads/GFS-14")/(day+".json")
-          if not path.exists():
-              try:
-                  row = global_row(day,14,Path("inputs"))
-                  validate(row,"GFS",day,14)
-                  path.write_text(json.dumps(row,allow_nan=False))
-                  print("Recovered validated forecast")
-              except (ValueError, OSError) as exc:
-                  print("Missing forecast",str(exc)[:150])
-          PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: lead-repair
-          path: inputs/leads/GFS-14/2026-03-13.json
-          if-no-files-found: ignore
-          retention-days: 30
+          path: inputs/leads/GFS-14
+          run-id: 50693872902
+          github-token: ${{ github.token }}
       - name: Compare earlier-season fits offline
         run: |
           uv run --offline --locked python -m xc.verification.leads inputs/cal inputs/syn inputs/windows inputs/leads inputs/ridge/flights.json | tee scores.jsonl

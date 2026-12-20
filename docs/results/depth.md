@@ -50,4 +50,4 @@ Train on 61, 100, 144 and 175 earlier recorded dates. Test on 135 recorded days 
 
 Keep the existing candidates. No addition increased threshold recall. Depth recovered one GFS event while losing four, and recovered one smaller GFS event while losing five. HRRR depth kept exactly the same hits. Wilson 95% recall intervals for the three depth fits are 25–70%, 15–58% and 20–64%. Paired 95% event-week bootstrap differences against each parent are 0 to 0, −50 to +7 and −57 to 0 percentage points. A zero-width bootstrap reflects identical hits on these dates only. These exploratory intervals omit selection effects and fit uncertainty. Keep probabilities withheld.
 
-Next compare frozen rules at all supported offsets. Independent season validation remains open. Do not pool results across lead times as independent events.
+The [frozen comparison](leads.md) covers all supported offsets. Independent season validation remains open. Do not pool results across lead times as independent events.
