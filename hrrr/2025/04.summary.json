@@ -1,0 +1,14 @@
+{
+  "days": 30,
+  "complete_days": 30,
+  "fields": {
+    "surface": {
+      "ok": 15120
+    },
+    "profile": {
+      "ok": 11469,
+      "below_terrain": 1491
+    }
+  },
+  "bytes": 1341502
+}
