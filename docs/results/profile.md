@@ -68,8 +68,10 @@ PYTHONPATH=src uv run --offline --locked python -m xc.verification.profiles /tmp
 uv run --offline --locked pytest -q
 ```
 
-## Remaining work in order
+## Follow-up checklist
 
-- [ ] Predefine one boundary-layer depth and growth comparison relative to terrain. Check grid and units before backfilling. Reuse existing issue times and compare to smaller GFS too.
-- [ ] Test terrain-relative wind and vertical motion next. Defer inhibition and antecedent wetness until those results are recorded.
-- [ ] Validate frozen candidates on fresh seasons and separately at other leads before changing live guidance. Keep probabilities withheld.
+- [x] Predefine one boundary-layer depth and growth comparison relative to terrain. Check grid and units before backfilling. Reuse existing issue times and compare to smaller GFS too.
+- [x] Test terrain-relative wind and vertical motion next. Defer inhibition and antecedent wetness until those results are recorded.
+- [x] Record all five [additional predictor comparisons](depth.md), including inhibition and wetness.
+- [x] Compare the frozen rules at [all 18 issued offsets](leads.md), including the separate six-day coverage check.
+- [ ] Validate frozen candidates on fresh seasons before changing live guidance. Keep probabilities withheld.
