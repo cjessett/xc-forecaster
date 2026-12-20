@@ -26,3 +26,22 @@ The December 12, 2026 snapshot is deliberately frozen. Monday checks reuse the a
 A failed build leaves the previous deployment in place. For rollback rerun the last successful main deployment while its artifact is retained (seven days), or revert the offending change on a branch and merge after checks. Verify the public date index and December 6 route values after recovery.
 
 The local build produced 2,214 dates in roughly 18 MiB on disk. Initial load requests the shell, date list and one report. Subsequent selections load one small report. Budget target is zero paid services on the public repository. Monitor Actions duration and Pages traffic before increasing frequency. No live forecasts are scheduled. See scorecard.md for release gates and replay.md for missing sources.
+
+## P2-live · Experimental triangle outlook
+
+The default [forecast](https://cjessett.github.io/xc-forecaster/) loads outlook.json separately from the archive. Archive links such as [December 6](https://cjessett.github.io/xc-forecaster/#2026-12-06) remain valid. The archive is still a frozen snapshot. Do not treat a historical analysis as an issued forecast.
+
+Refresh on demand from [Historical dashboard](https://github.com/cjessett/xc-forecaster/actions/workflows/publish.yml) on main with deploy enabled. Main pushes also refresh the two cards. The existing weekly dry run does not deploy. No recurring forecast delivery is enabled. Old cards disappear when the Pacific date changes. Refresh after NOAA issues are available. Publishing later in the day still uses the original 8 AM cutoff, even after 11 AM has passed. The update time is the build start for this feed. Each source fails independently. If the workflow fails, Pages retains the previous deployment and the browser hides stale scores.
+
+The comparison uses the [HRRR distance-assisted ranking](results/distance-rank.md) and [GFS three-hour cooling candidate](results/cooling.md). HRRR uses the 06 UTC issue valid at 11 Pacific. GFS uses 00 UTC on the same UTC calendar date as the Pacific decision day, valid 90 hours later at 18 UTC three dates ahead. The 850 hPa wind is a pressure-level proxy. NOAA file timestamps must precede both build time and the 8 AM decision. These rankings do not pass the probability or distance release gates. They cannot establish launch safety.
+
+The frozen CSV contains 196 day-level weather feature vectors rounded to five decimals and the regional best recorded triangle distance. No tracks, pilots, raw model files or individual flight records are needed for daily scoring. Fit using only seasons ending before the target season. For December 2026 the reference has 175 dates. Report the rounded share of those dates scoring below the target. This compares against days with recorded triangles and is neither an all-day rank nor a calibrated likelihood. The comparison lists may also include completed dates from the current season before issue day. Order by RMS forecast differences in prior-season standard deviation units, excluding calendar terms and outcomes. A warning above one unit is descriptive. The exceptional subset uses strict greater than 100 km.
+
+To reproduce the aggregate table use the pinned [Ridgecast metadata](results/distance-rank.md), [calendar](results/calendar-fill.md) and [synoptic](results/synoptic.md) inputs. Ordinary builds only need the committed table. Review any refresh of the reference dates, cutoffs and version pins together.
+
+```sh
+PYTHONPATH=src uv run --offline --locked python -m xc.publish.outlook reference inputs/calendar inputs/synoptic inputs/flights
+PYTHONPATH=src uv run --locked --with eccodes==2.50.1 python -m xc.publish.outlook web/dist/outlook.json
+```
+
+Verify the deployed JSON and both model statuses. Run the archive smoke check above and test the forecast at 375 px with keyboard navigation, an unavailable source and a previous Pacific date. Revert the P2-live merge for a full rollback.

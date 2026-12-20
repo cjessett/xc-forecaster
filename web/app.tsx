@@ -1,3 +1,4 @@
+import {Outlook} from './outlook'
 import {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 
@@ -13,28 +14,41 @@ function show(m:Metric,unit=''){
  if(typeof m.value==='string')return unit==='clock'?clock(m.value):m.value
  return unit==='%'?(100*m.value).toFixed(1)+'%':m.value.toFixed(1)+unit
 }
-function App(){
+function Archive({initial}:{initial:string}){
  const [days,setDays]=useState<string[]>([]),[day,select]=useState(''),[report,set]=useState<Report>(),[error,fail]=useState(false)
  useEffect(()=>{fetch('dates.json').then(r=>r.json()).then((dates:string[])=>{
  if(!dates.length)throw Error()
- const hash=location.hash.slice(1)
+ const hash=initial
  setDays(dates);select(dates.includes(hash)?hash:dates[0])
  }).catch(()=>fail(true))},[])
  useEffect(()=>{if(!day)return
  const controller=new AbortController()
  set(undefined);fail(false)
- history.replaceState(null,'','#'+day)
+ if(location.hash!=='#'+day)history.replaceState(null,'','#'+day)
  fetch(day+'.json',{signal:controller.signal}).then(r=>r.json()).then(r=>{
  if(r.day!==day)throw Error()
  if(!controller.signal.aborted)set(r)
  }).catch(()=>{if(!controller.signal.aborted)fail(true)})
  return ()=>controller.abort()
  },[day])
- return <><header><div><b>◢　XC Forecaster</b><span>Santa Barbara</span></div></header><main>
+ return <>
  <section className="hero"><small>SANTA YNEZ MOUNTAINS　 /　 PACIFIC TIME</small>
  <h1>Flight archive</h1><label>Compare a historical day<br/><select value={day} onChange={e=>select(e.target.value)}>{days.map(d=><option key={d} value={d}>{date(d)}</option>)}</select></label></section>
  {error?<p role="alert">Archive unavailable. Try another date or reload.</p>:report?.day===day?<View r={report}/>:<p role="status">Loading day…</p>}
- </main></>
+ </>
+}
+function App(){
+ const [hash,change]=useState(()=>location.hash.slice(1))
+ useEffect(()=>{
+  function navigate(){change(location.hash.slice(1));window.scrollTo(0,0)}
+  window.addEventListener('hashchange',navigate)
+  return ()=>window.removeEventListener('hashchange',navigate)
+ },[])
+ const archive=!!hash&&hash!=='forecast'
+ return <><header><div><b>◢　XC Forecaster</b><nav>
+ <a aria-current={!archive?'page':undefined} href="#forecast">Forecast</a>
+ <a aria-current={archive?'page':undefined} href="#archive">Archive</a>
+ </nav></div></header><main>{archive?<Archive key={hash} initial={hash}/>:<Outlook/>}</main></>
 }
 function View({r}:{r:Report}){
  const w=r.window
