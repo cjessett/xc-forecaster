@@ -2,7 +2,7 @@
 
 Which Santa Barbara days offer exceptional cross-country paragliding potential? How early have pilots made productive launches in similar weather? Compare triangle and free-distance opportunities from the morning of flight to seven days ahead.
 
-**Planning stage.** No trained model, running pipeline or published forecast yet. The first release is a historical analysis. An operational forecast must earn its place through out-of-season testing.
+**In development.** No trained model, running pipeline or published forecast yet. The first release is a historical analysis. An operational forecast must earn its place through out-of-season testing.
 
 ## Start here
 
@@ -22,3 +22,17 @@ For a fresh agent, send just this prompt with the ID filled in.
 4. **Publish results.** Aim for a static GitHub Pages dashboard and incremental GitHub Actions updates with no paid infrastructure. Measure transfer, storage and runner use before scheduling.
 
 Coverage target begins in 2016 where sources overlap. Start with EJ Bowl, Skyport and VOR launches. Weather sampling extends east along the range toward Fillmore. [Ridgecast](https://github.com/cjessett/ridgecast) supplies flights. [Isobar](https://cjessett.github.io/historic-weather/) provides weather maps for reviewing analogs. This project runs separately from both.
+
+## Local tests
+
+Use Python 3.12. From the repository root run the following commands.
+
+```sh
+python -m pip install uv==0.13.15
+uv sync --locked
+uv run --offline --locked pytest -q
+```
+
+The first two commands fetch dependencies. Tests use local synthetic inputs and DuckDB's built-in Parquet support. To run one assignment, append its file path, for example `tests/test_F1.py`. For scripts outside pytest, set `PYTHONPATH=src`.
+
+[Schema v1](src/xc/schemas/v1.py) checks top-level column names and normalized weather units. It allows additional feature columns. Producers remain responsible for value types, nullability, quality checks and nested forecast validation. Keep private inputs under ignored `data/` and generated files under `artifacts/`.
