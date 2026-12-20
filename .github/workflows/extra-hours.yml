@@ -1,0 +1,57 @@
+name: Triangle day HRRR profiles
+on:
+  push:
+    branches: [main]
+    paths: ['config/profile-days.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: hrrr-corridor-archive
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      max-parallel: 11
+      matrix:
+        year: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      YEAR: ${{ matrix.year }}
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install uv==0.13.15
+          uv run --locked --with blosc==1.11.3 --with urllib3==2.6.3 python -c 'import blosc, urllib3'
+          uv run --locked --offline pytest -q
+      - uses: actions/checkout@v4
+        with:
+          ref: weather-data
+          path: output
+          fetch-depth: 1
+      - name: Collect local 09 and 15 profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C output config user.name 'github-actions[bot]'
+          git -C output config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          uv run --offline --locked --with blosc==1.11.3 --with urllib3==2.6.3 python -m xc.pipeline.extra_hours "$YEAR" output
+          git -C output add "extra-hours/$YEAR.json.gz"
+          if git -C output diff --cached --quiet; then exit 0; fi
+          git -C output commit -m "X3: add $YEAR morning and afternoon profiles from $GITHUB_SHA"
+          for attempt in {1..12}; do
+            if git -C output push origin HEAD:weather-data; then exit 0; fi
+            sleep $((RANDOM % 10 + 2))
+            git -C output fetch origin weather-data
+            git -C output rebase FETCH_HEAD
+          done
+          exit 1
