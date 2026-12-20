@@ -1,0 +1,64 @@
+name: Issued window comparison
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/window.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: morning-triangle-replay
+  cancel-in-progress: false
+jobs:
+  fill:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install uv==0.13.15
+          uv sync --locked
+          uv run --offline --locked pytest -q
+      - uses: actions/checkout@v4
+        with:
+          repository: cjessett/ridgecast
+          persist-credentials: false
+          ref: 0c8c773b783cdd446e41c572e6c376b07cbb59ac
+          path: inputs/flights
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /history-*.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: calendar-profiles
+          path: inputs/calendar
+          run-id: 50655216833
+          github-token: ${{ github.token }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: window
+          key: issued-window-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: issued-window-v1-
+      - name: Replay exact issued windows
+        id: replay
+        timeout-minutes: 105
+        run: uv run --locked --with eccodes==2.50.1 python -m xc.forecast.window inputs/calendar inputs/flights window
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.replay.outcome != 'skipped'
+        with:
+          name: issued-windows
+          path: window/
+          retention-days: 30
+      - uses: actions/cache/save@v4
+        if: always() && steps.replay.outcome != 'skipped'
+        with:
+          path: window
+          key: issued-window-v1-${{ github.run_id }}-${{ github.run_attempt }}
