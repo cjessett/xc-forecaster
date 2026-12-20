@@ -2,7 +2,11 @@
 
 Which Santa Barbara days offer exceptional cross-country paragliding potential? How early have pilots made productive launches in similar weather? Compare triangle and free-distance opportunities from the morning of flight to seven days ahead.
 
-**In development.** No trained model, running pipeline or published forecast yet. The first release is a historical analysis. An operational forecast must earn its place through out-of-season testing.
+**[Historical dashboard](https://cjessett.github.io/xc-forecaster/#2026-12-06)** · [Operations](docs/operations.md) · [Validation gates](docs/scorecard.md)
+
+The frozen historical release compares recorded Santa Barbara flights and HRRR weather on 2,214 dates through December 12, 2026. Experimental route estimates describe a pilot at the 90th percentile of prior ability. Actual longest flights can differ substantially. Threshold probabilities, launch onset and continuous soaring windows remain unavailable. No operational forecast has passed as-issued evaluation.
+
+Start with the [analog example](docs/results/N1.md), [distance validation](docs/results/D1.md), [threshold support](docs/results/D2.md), [launch timing](docs/results/L1.md) and [forecast replay](docs/replay.md).
 
 ## Start here
 
