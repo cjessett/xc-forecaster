@@ -25,7 +25,7 @@ def scores(train, rows, fields, continuous):
     return upper, median
 
 
-def evaluate(data, fields, omit=None):
+def evaluate(data, fields, omit=None, *, variants=None):
     rows = []
     for r in sorted(data,key=lambda x:x["day"]):
         if r["day"] != omit:
@@ -33,10 +33,12 @@ def evaluate(data, fields, omit=None):
             rows.append(dict(r,sine=sin(angle),cosine=cos(angle)))
     if len({r["day"] for r in rows}) != len(rows):
         raise ValueError("duplicate day")
-    methods = {"calendar":((),True), "base":(fields,False), "km":(fields,True),
-               "weather":(fields+SYNOPTIC,False), "joint":(fields+SYNOPTIC,True)}
-    # Exploratory one-at-a-time comparisons added after the main experiment.
-    methods.update({k:(fields+(k,),False) for k in SYNOPTIC})
+    methods = variants
+    if methods is None:
+        methods = {"calendar":((),True), "base":(fields,False), "km":(fields,True),
+                   "weather":(fields+SYNOPTIC,False), "joint":(fields+SYNOPTIC,True)}
+        # Exploratory one-at-a-time comparisons added after the main experiment.
+        methods.update({k:(fields+(k,),False) for k in SYNOPTIC})
     totals = {k:Counter() for k in methods}
     events, folds = {}, []
     for year in range(2024,2028):
