@@ -1,0 +1,13 @@
+{
+  "days": 31,
+  "complete_days": 0,
+  "fields": {
+    "surface": {
+      "missing": 15624
+    },
+    "profile": {
+      "missing": 13392
+    }
+  },
+  "bytes": 113887
+}
