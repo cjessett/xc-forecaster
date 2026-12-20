@@ -12,7 +12,7 @@ This repository stands alone. Ridgecast is a read-only source of flight metadata
 
 ## Review checklist
 
-- Reproduce from a clean checkout. Record the exact commands run and checks skipped. Until A0 lands, no test runner exists.
+- Reproduce from a clean checkout. Record the exact commands run and checks skipped. See README.md for the locked offline test command.
 - Keep raw inputs, credentials, pilot names, model binaries and generated archives out of Git. Use tiny synthetic examples. Publish aggregates only.
 - Preserve missingness, time zones and source provenance. Never use future results, participation or observed weather in a forecast backtest.
 - A scored flight is evidence about a recorded outcome. It cannot establish launch safety, the true onset of lift or intended route.
