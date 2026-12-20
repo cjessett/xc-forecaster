@@ -4,7 +4,7 @@ import {createRoot} from 'react-dom/client'
 type Metric={value:number|string|null,status:string,sample_days:number,reason?:string}
 type Group=Record<string,Metric>
 type Match={day:string,distance_score:number,main_differences:string[],n_pilots:number|null,best_triangle_km:number|null,best_free_km:number|null,first_20km_utc:string|null}
-type Report={day:string,site:string,source:string,issue_utc:string,warnings:string[],atmosphere_percentile:Metric,xc_percentile:Metric,preferred_route:Metric,routes:Record<string,Group>,analogs:Record<string,Match[]>,launch_bins:{time_utc:string,p_success:Metric,p_onset_by:Metric,n_days:number,n_launches:number,extrapolated:boolean}[],window:Group}
+type Report={day:string,site:string,source:string,issue_utc:string,warnings:string[],xc_percentile:Metric,preferred_route:Metric,routes:Record<string,Group>,analogs:Record<string,Match[]>,launch_bins:{time_utc:string,p_success:Metric,p_onset_by:Metric,n_days:number,n_launches:number,extrapolated:boolean}[],window:Group}
 const clock=(t:string|null)=>t?new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'}):'—'
 const date=(d:string)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'})
 const km=(n:number|null)=>n==null?'—':n.toFixed(1)+' km'
@@ -41,9 +41,10 @@ function View({r}:{r:Report}){
  return <>
  <p>{r.source} · {date(r.issue_utc.slice(0,10))} UTC · {r.source==='mock'?'Synthetic example':r.source.includes('HRRR')?'Historical analysis':Date.now()-Date.parse(r.issue_utc)>86400000?'Stale forecast':'Forecast'}</p>
  {r.warnings.map(x=><p key={x}>{x}</p>)}
- <div className="grid">{[['Atmospheric percentile',r.atmosphere_percentile],['XC percentile',r.xc_percentile],['Preferred route',r.preferred_route]].map(([k,m])=>{
+ <div className="grid">{[['XC potential',r.xc_percentile],['Preferred route',r.preferred_route]].map(([k,m])=>{
  const metric=m as Metric
- return <article key={String(k)}>{String(k)}<strong>{show(metric)}</strong><small>{metric.reason||metric.status} · {metric.sample_days} days</small></article>})}</div>
+ return <article key={String(k)}>{String(k)}<strong>{show(metric)}</strong>
+ {k==='XC potential'&&<div>Percentile for predicted triangle distance</div>}<small>{metric.reason||metric.status} · {metric.sample_days} days</small></article>})}</div>
  {['all','exceptional'].map(key=><section key={key}><h2>{key==='all'?'Closest weather matches':'Similar days with 100+ km triangles'}</h2>
  <p>Lower scores mean closer weather. Missing distances appear as —.</p>
  {!r.analogs[key].length&&<p>No matching days available.</p>}
