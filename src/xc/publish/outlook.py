@@ -1,6 +1,7 @@
 """Experimental as-issued comparison for the Santa Barbara Pages site."""
+from concurrent.futures import ThreadPoolExecutor
 import csv
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 import json
 from math import isfinite, sqrt
 from pathlib import Path
@@ -34,7 +35,7 @@ def reference(calendar, patterns, flights, path=REFERENCE):
                 row = read_issue(calendar/source/f"{day}.json",source)
                 if source == "GFS":
                     pair = json.loads((patterns/source/f"{day}.json").read_text())
-                    row.update(synoptic.contrasts(source,day,pair))
+                    row.update(synoptic.contrasts(source,day,pair,offset))
                 values.extend(round(row[k],5) for k in keys)
             writer.writerow(values)
 
@@ -48,17 +49,26 @@ def history(source):
     return rows
 
 
-def measure(source, day):
+def timing(source, day, offset):
     if source == "HRRR":
-        issue, lead, cutoff = cycle(day)
-        valid = issue+timedelta(hours=lead)
+        if offset not in (0,1):
+            raise ValueError("outside HRRR coverage")
+        issue, _, cutoff = cycle(str(date.fromisoformat(day)-timedelta(days=offset)))
+        target, hours, _ = cycle(day)
+        valid = target+timedelta(hours=hours)
+        return issue, int((valid-issue).total_seconds()/3600), cutoff, valid
+    return schedule(day,offset)
+
+
+def measure(source, day, offset):
+    issue, lead, cutoff, valid = timing(source, day, offset)
+    if source == "HRRR":
         row = hrrr.fetch(issue,lead,cutoff,reader=retry)
         available = datetime.fromisoformat(row["available_utc"])
     else:
-        issue, lead, cutoff, valid = schedule(day,3)
-        row = gradient.fetch(day,3,gfs.fetch(issue,lead))
-        pair = [synoptic.fetch(source,day,i) for i in (0,1)]
-        row.update(synoptic.contrasts(source,day,pair))
+        row = gradient.fetch(day,offset,gfs.fetch(issue,lead))
+        pair = [synoptic.fetch(source,day,i,offset) for i in (0,1)]
+        row.update(synoptic.contrasts(source,day,pair,offset))
         available = max(datetime.fromisoformat(row["available_utc"]),
                         *(datetime.fromisoformat(p["available"]) for p in pair))
     if not issue <= available <= cutoff:
@@ -97,19 +107,29 @@ def rank(source, target, rows):
 def build(now, fetch=measure):
     today = now.astimezone(PACIFIC).date()
     output = dict(as_of=str(today),generated=now.isoformat(),cards=[])
-    for source, offset in (("HRRR",0),("GFS",3)):
+    reference_rows = {s:history(s) for s in KEYS}
+
+    def forecast(item):
+        source, offset = item
         day = str(today+timedelta(days=offset))
-        card = dict(source=source,day=day,status="unavailable")
+        card = dict(source=source,day=day,offset=offset,status="unavailable")
         try:
-            target = fetch(source,day)
-            if target["day"]!=day or datetime.fromisoformat(target["available"])>now:
+            target = fetch(source,day,offset)
+            issue, _, cutoff, valid = timing(source,day,offset)
+            if (target["day"] != day or datetime.fromisoformat(target["issue"]) != issue
+                    or datetime.fromisoformat(target["valid"]) != valid
+                    or not issue <= datetime.fromisoformat(target["available"]) <= min(now,cutoff)):
                 raise ValueError("wrong day or future issue")
-            result = rank(source,target,history(source))
+            result = rank(source,target,reference_rows[source])
             card.update(result,issue=target["issue"],valid=target["valid"],
                         available=target["available"],status="experimental")
         except (OSError,ValueError,RuntimeError) as exc:
             print(source,day,"unavailable",str(exc)[:120],flush=True)
-        output["cards"].append(card)
+        return card
+
+    jobs = [(source,i) for i in range(16) for source in KEYS if source=="GFS" or i<2]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        output["cards"] = list(pool.map(forecast,jobs))
     return output
 
 

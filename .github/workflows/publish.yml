@@ -97,10 +97,13 @@ jobs:
           root = Path("web/dist")
           dates = set(json.loads((root/"dates.json").read_text()))
           feed = json.loads((root/"outlook.json").read_text())
-          assert [c["source"] for c in feed["cards"]] == ["HRRR","GFS"]
+          from datetime import date, timedelta
+          expected = [(i,s) for i in range(16) for s in ("HRRR","GFS") if s=="GFS" or i<2]
+          assert [(c["offset"],c["source"]) for c in feed["cards"]] == expected
           for card in feed["cards"]:
+              assert date.fromisoformat(card["day"]) == date.fromisoformat(feed["as_of"])+timedelta(days=card["offset"])
               if card["status"] == "unavailable":
-                  assert set(card) == {"status","source","day"}
+                  assert set(card) == {"status","source","day","offset"}
                   continue
               assert card["status"] == "experimental" and 0 <= card["rank"] <= 100
               assert all(m["day"] in dates for m in card["closest"] + card["exceptional"])

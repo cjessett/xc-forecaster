@@ -45,3 +45,11 @@ PYTHONPATH=src uv run --locked --with eccodes==2.50.1 python -m xc.publish.outlo
 ```
 
 Verify the deployed JSON and both model statuses. Run the archive smoke check above and test the forecast at 375 px with keyboard navigation, an unavailable source and a previous Pacific date. Revert the P2-live merge for a full rollback.
+
+### Daily forecast range
+
+The feed now covers today through day 15 at the target hours. Each card has a zero-based offset from the Pacific issue date. Today and tomorrow have HRRR 06Z valid 11 AM Pacific and GFS 00Z valid 18 UTC. Remaining dates have GFS only. The last GFS pair uses f375 and f378. The next local morning would need f402, past the end of the run. The next HRRR morning after tomorrow would need f060 or f061, past the extended run. Keep the decision cutoff on the issue date including across clock changes. Four workers share the fetch queue, and missing fields disable just the affected card.
+
+Only same-day HRRR and day-three GFS have matching historical evaluation for the displayed method. Other cards apply the same source's historical reference at a different lead and show a warning. Matching days use the same historical reference as the rank. ECMWF has no supported score here. The [KNN study](results/knn.md) is separate. Do not present scores as probabilities or use these comparisons as flight safety guidance.
+
+To check the published build, verify 18 distinct model/date pairs across 16 dates, inspect unavailable sources and confirm the last button shows day 15. Keyboard activation and narrow layouts should expose the selected date's comparisons. The manual refresh and Pacific freshness rules above still apply.
