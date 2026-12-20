@@ -1,0 +1,71 @@
+name: Calendar forecast coverage
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/calendar-fill.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: morning-triangle-replay
+  cancel-in-progress: false
+jobs:
+  fill:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install uv==0.13.15
+          uv sync --locked
+          uv run --offline --locked pytest -q
+      - uses: actions/download-artifact@v4
+        with:
+          name: training-comparison
+          path: inputs
+          run-id: 50618996431
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: gradient-3
+          path: inputs/three
+          run-id: 50619199447
+          github-token: ${{ github.token }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: calendar
+          key: calendar-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: calendar-v1-
+      - run: |
+          mkdir -p calendar/HRRR calendar/GFS
+          cp inputs/profiles/????-??-??.json calendar/HRRR/
+          cp inputs/three/????-??-??.json calendar/GFS/
+          test "$(ls inputs/profiles/????-??-??.json | wc -l)" = 399
+          test "$(ls inputs/three/????-??-??.json | wc -l)" = 196
+      - name: Validate pilot and collect remaining dates
+        id: collect
+        timeout-minutes: 105
+        run: uv run --locked --with eccodes==2.50.1 python -m xc.forecast.calendar_fill calendar
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.collect.outcome != 'skipped'
+        with:
+          name: calendar-profiles
+          path: |
+            calendar/HRRR
+            calendar/GFS
+            calendar/coverage.json
+          retention-days: 30
+      - uses: actions/cache/save@v4
+        if: always() && steps.collect.outcome != 'skipped'
+        with:
+          path: calendar
+          key: calendar-v1-${{ github.run_id }}-${{ github.run_attempt }}
