@@ -1,0 +1,192 @@
+{
+  "schema_version": "v1",
+  "day": "2026-01-18",
+  "issue_utc": "2026-01-17T16:00:00Z",
+  "site": "Santa Barbara",
+  "source": "mock",
+  "horizon_hours": 24,
+  "reference_period": "2017-2025",
+  "model_version": "mock-v1",
+  "coverage": "unavailable",
+  "warnings": [
+    "Synthetic example only.",
+    "Estimates withheld where unsupported."
+  ],
+  "xc_percentile": {
+    "value": null,
+    "status": "unavailable",
+    "sample_days": 0,
+    "reason": "Missing weather input"
+  },
+  "atmosphere_percentile": {
+    "value": null,
+    "status": "unavailable",
+    "sample_days": 0,
+    "reason": "Missing weather input"
+  },
+  "preferred_route": {
+    "value": null,
+    "status": "unavailable",
+    "sample_days": 0,
+    "reason": "Missing weather input"
+  },
+  "routes": {
+    "triangle": {
+      "median_km": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "p10_km": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "p90_km": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "p_gt100": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "p_gt130": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "route_percentile": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      }
+    },
+    "free": {
+      "median_km": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "p10_km": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "p90_km": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "p_gt100": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "p_gt130": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "route_percentile": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      }
+    }
+  },
+  "launch_bins": [
+    {
+      "time_utc": "2026-01-18T17:00:00Z",
+      "p_success": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "p_onset_by": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "n_launches": 0,
+      "n_days": 0,
+      "extrapolated": true
+    },
+    {
+      "time_utc": "2026-01-18T17:15:00Z",
+      "p_success": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "p_onset_by": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "n_launches": 0,
+      "n_days": 0,
+      "extrapolated": true
+    },
+    {
+      "time_utc": "2026-01-18T17:30:00Z",
+      "p_success": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "p_onset_by": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 0,
+        "reason": "Missing weather input"
+      },
+      "n_launches": 0,
+      "n_days": 0,
+      "extrapolated": true
+    }
+  ],
+  "window": {
+    "start_utc": {
+      "value": null,
+      "status": "unavailable",
+      "sample_days": 0,
+      "reason": "Missing weather input"
+    },
+    "end_utc": {
+      "value": null,
+      "status": "unavailable",
+      "sample_days": 0,
+      "reason": "Missing weather input"
+    },
+    "duration_min": {
+      "value": null,
+      "status": "unavailable",
+      "sample_days": 0,
+      "reason": "Missing weather input"
+    },
+    "method": "mock atmospheric proxy"
+  },
+  "analogs": {
+    "all": [],
+    "exceptional": []
+  }
+}
