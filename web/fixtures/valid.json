@@ -1,0 +1,202 @@
+{
+  "schema_version": "v1",
+  "day": "2026-01-18",
+  "issue_utc": "2026-01-17T16:00:00Z",
+  "site": "Santa Barbara",
+  "source": "mock",
+  "horizon_hours": 24,
+  "reference_period": "2017-2025",
+  "model_version": "mock-v1",
+  "coverage": "valid",
+  "warnings": [
+    "Synthetic example only."
+  ],
+  "xc_percentile": {
+    "value": 94,
+    "status": "experimental",
+    "sample_days": 120
+  },
+  "atmosphere_percentile": {
+    "value": 90,
+    "status": "experimental",
+    "sample_days": 120
+  },
+  "preferred_route": {
+    "value": "triangle",
+    "status": "experimental",
+    "sample_days": 120
+  },
+  "routes": {
+    "triangle": {
+      "median_km": {
+        "value": 116,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "p10_km": {
+        "value": 81,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "p90_km": {
+        "value": 148,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "p_gt100": {
+        "value": 0.65,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "p_gt130": {
+        "value": 0.14,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "route_percentile": {
+        "value": 94,
+        "status": "experimental",
+        "sample_days": 120
+      }
+    },
+    "free": {
+      "median_km": {
+        "value": 85,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "p10_km": {
+        "value": 50,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "p90_km": {
+        "value": 117,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "p_gt100": {
+        "value": 0.32,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "p_gt130": {
+        "value": 0.05,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "route_percentile": {
+        "value": 75,
+        "status": "experimental",
+        "sample_days": 120
+      }
+    }
+  },
+  "launch_bins": [
+    {
+      "time_utc": "2026-01-18T17:00:00Z",
+      "p_success": {
+        "value": 0,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "p_onset_by": {
+        "value": 0.1,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "n_launches": 240,
+      "n_days": 120,
+      "extrapolated": false
+    },
+    {
+      "time_utc": "2026-01-18T17:15:00Z",
+      "p_success": {
+        "value": 0.4,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "p_onset_by": {
+        "value": 0.45,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "n_launches": 240,
+      "n_days": 120,
+      "extrapolated": false
+    },
+    {
+      "time_utc": "2026-01-18T17:30:00Z",
+      "p_success": {
+        "value": 0.35,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "p_onset_by": {
+        "value": 0.7,
+        "status": "experimental",
+        "sample_days": 120
+      },
+      "n_launches": 240,
+      "n_days": 120,
+      "extrapolated": false
+    }
+  ],
+  "window": {
+    "start_utc": {
+      "value": "2026-01-18T17:30:00Z",
+      "status": "experimental",
+      "sample_days": 120
+    },
+    "end_utc": {
+      "value": "2026-01-18T23:00:00Z",
+      "status": "experimental",
+      "sample_days": 120
+    },
+    "duration_min": {
+      "value": 330,
+      "status": "experimental",
+      "sample_days": 120
+    },
+    "method": "mock atmospheric proxy"
+  },
+  "analogs": {
+    "all": [
+      {
+        "day": "2024-01-20",
+        "distance_score": 0.3,
+        "main_differences": [
+          "Weaker ridge wind"
+        ],
+        "n_pilots": 7,
+        "best_triangle_km": 65,
+        "best_free_km": null,
+        "first_20km_utc": "2024-01-20T18:30:00Z"
+      },
+      {
+        "day": "2025-02-01",
+        "distance_score": 0.6,
+        "main_differences": [
+          "Weaker ridge wind"
+        ],
+        "n_pilots": 7,
+        "best_triangle_km": 117,
+        "best_free_km": null,
+        "first_20km_utc": "2025-02-01T18:30:00Z"
+      }
+    ],
+    "exceptional": [
+      {
+        "day": "2025-02-01",
+        "distance_score": 0.6,
+        "main_differences": [
+          "Weaker ridge wind"
+        ],
+        "n_pilots": 7,
+        "best_triangle_km": 117,
+        "best_free_km": null,
+        "first_20km_utc": "2025-02-01T18:30:00Z"
+      }
+    ]
+  }
+}

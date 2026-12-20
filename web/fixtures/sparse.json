@@ -1,0 +1,185 @@
+{
+  "schema_version": "v1",
+  "day": "2026-01-18",
+  "issue_utc": "2026-01-17T16:00:00Z",
+  "site": "Santa Barbara",
+  "source": "mock",
+  "horizon_hours": 24,
+  "reference_period": "2017-2025",
+  "model_version": "mock-v1",
+  "coverage": "sparse",
+  "warnings": [
+    "Synthetic example only.",
+    "Estimates withheld where unsupported."
+  ],
+  "xc_percentile": {
+    "value": 94,
+    "status": "experimental",
+    "sample_days": 5
+  },
+  "atmosphere_percentile": {
+    "value": 90,
+    "status": "experimental",
+    "sample_days": 5
+  },
+  "preferred_route": {
+    "value": "unclear",
+    "status": "experimental",
+    "sample_days": 5
+  },
+  "routes": {
+    "triangle": {
+      "median_km": {
+        "value": 116,
+        "status": "experimental",
+        "sample_days": 5
+      },
+      "p10_km": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 5,
+        "reason": "Insufficient historical support"
+      },
+      "p90_km": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 5,
+        "reason": "Insufficient historical support"
+      },
+      "p_gt100": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 5,
+        "reason": "Insufficient historical support"
+      },
+      "p_gt130": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 5,
+        "reason": "Insufficient historical support"
+      },
+      "route_percentile": {
+        "value": 94,
+        "status": "experimental",
+        "sample_days": 5
+      }
+    },
+    "free": {
+      "median_km": {
+        "value": 85,
+        "status": "experimental",
+        "sample_days": 5
+      },
+      "p10_km": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 5,
+        "reason": "Insufficient historical support"
+      },
+      "p90_km": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 5,
+        "reason": "Insufficient historical support"
+      },
+      "p_gt100": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 5,
+        "reason": "Insufficient historical support"
+      },
+      "p_gt130": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 5,
+        "reason": "Insufficient historical support"
+      },
+      "route_percentile": {
+        "value": 75,
+        "status": "experimental",
+        "sample_days": 5
+      }
+    }
+  },
+  "launch_bins": [
+    {
+      "time_utc": "2026-01-18T17:00:00Z",
+      "p_success": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 5,
+        "reason": "Insufficient historical support"
+      },
+      "p_onset_by": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 5,
+        "reason": "Onset not identifiable"
+      },
+      "n_launches": 10,
+      "n_days": 5,
+      "extrapolated": true
+    },
+    {
+      "time_utc": "2026-01-18T17:15:00Z",
+      "p_success": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 5,
+        "reason": "Insufficient historical support"
+      },
+      "p_onset_by": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 5,
+        "reason": "Onset not identifiable"
+      },
+      "n_launches": 10,
+      "n_days": 5,
+      "extrapolated": true
+    },
+    {
+      "time_utc": "2026-01-18T17:30:00Z",
+      "p_success": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 5,
+        "reason": "Insufficient historical support"
+      },
+      "p_onset_by": {
+        "value": null,
+        "status": "unavailable",
+        "sample_days": 5,
+        "reason": "Onset not identifiable"
+      },
+      "n_launches": 10,
+      "n_days": 5,
+      "extrapolated": true
+    }
+  ],
+  "window": {
+    "start_utc": {
+      "value": null,
+      "status": "unavailable",
+      "sample_days": 5,
+      "reason": "Insufficient historical support"
+    },
+    "end_utc": {
+      "value": null,
+      "status": "unavailable",
+      "sample_days": 5,
+      "reason": "Insufficient historical support"
+    },
+    "duration_min": {
+      "value": null,
+      "status": "unavailable",
+      "sample_days": 5,
+      "reason": "Insufficient historical support"
+    },
+    "method": "mock atmospheric proxy"
+  },
+  "analogs": {
+    "all": [],
+    "exceptional": []
+  }
+}
