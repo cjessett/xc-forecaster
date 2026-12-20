@@ -47,6 +47,14 @@ jobs:
           path: window
           key: issued-window-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: issued-window-v1-
+      - name: Report restored snapshots before replay
+        run: |
+          for source in HRRR GFS; do
+            mkdir -p "window/$source"
+            count=$(find "window/$source" -name '????-??-??-[01].json' -type f | wc -l)
+            echo "$source restored $count snapshots. Replay validates each before use." >> "$GITHUB_STEP_SUMMARY"
+            rm -f "window/$source/report.json"
+          done
       - name: Replay exact issued windows
         id: replay
         timeout-minutes: 105
