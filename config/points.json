@@ -1,0 +1,103 @@
+{
+  "source": "https://hrrrzarr.s3.amazonaws.com/sfc/20261206/20261206_19z_anl.zarr/surface/HGT/surface/HGT/3.1",
+  "coordinates": "Santa Barbara project anchor. Other points are approximate corridor samples selected from HRRR terrain grid centers near the named areas. Grid x,y are zero-based CONUS indices using the Isobar Lambert projection.",
+  "terrain": "Model surface HGT rounded to metres MSL for this one run. Use actual model terrain for each input. These are not surveyed launch elevations.",
+  "orientation": "Approximate ridge axis proxy in degrees clockwise from true north toward the east. Rounded planar bearing between neighboring samples, one-sided at endpoints. Not a measured local slope aspect.",
+  "launches": {
+    "EJ Bowl": "santa_barbara",
+    "Skyport": "santa_barbara",
+    "VOR": "santa_barbara"
+  },
+  "points": [
+    {
+      "point_id": "santa_barbara",
+      "name": "Santa Barbara",
+      "latitude": 34.494033,
+      "longitude": -119.70265,
+      "x": 226,
+      "y": 462,
+      "model_terrain_m": 953,
+      "ridge_bearing_deg": 103
+    },
+    {
+      "point_id": "montecito",
+      "name": "Montecito",
+      "latitude": 34.47899,
+      "longitude": -119.62544,
+      "x": 228,
+      "y": 461,
+      "model_terrain_m": 788,
+      "ridge_bearing_deg": 98
+    },
+    {
+      "point_id": "carpinteria",
+      "name": "Carpinteria",
+      "latitude": 34.47202,
+      "longitude": -119.52255,
+      "x": 231,
+      "y": 460,
+      "model_terrain_m": 893,
+      "ridge_bearing_deg": 98
+    },
+    {
+      "point_id": "rincon",
+      "name": "Rincon",
+      "latitude": 34.45861,
+      "longitude": -119.45139,
+      "x": 233,
+      "y": 459,
+      "model_terrain_m": 907,
+      "ridge_bearing_deg": 90
+    },
+    {
+      "point_id": "casitas",
+      "name": "Casitas",
+      "latitude": 34.47131,
+      "longitude": -119.38795,
+      "x": 235,
+      "y": 459,
+      "model_terrain_m": 1123,
+      "ridge_bearing_deg": 76
+    },
+    {
+      "point_id": "ojai",
+      "name": "Ojai",
+      "latitude": 34.4966,
+      "longitude": -119.261,
+      "x": 239,
+      "y": 459,
+      "model_terrain_m": 951,
+      "ridge_bearing_deg": 85
+    },
+    {
+      "point_id": "upper_ojai",
+      "name": "Upper Ojai",
+      "latitude": 34.4893,
+      "longitude": -119.15812,
+      "x": 242,
+      "y": 458,
+      "model_terrain_m": 1234,
+      "ridge_bearing_deg": 107
+    },
+    {
+      "point_id": "santa_paula",
+      "name": "Santa Paula",
+      "latitude": 34.44948,
+      "longitude": -119.07943,
+      "x": 244,
+      "y": 456,
+      "model_terrain_m": 745,
+      "ridge_bearing_deg": 115
+    },
+    {
+      "point_id": "fillmore",
+      "name": "Fillmore",
+      "latitude": 34.41583,
+      "longitude": -118.96908,
+      "x": 247,
+      "y": 454,
+      "model_terrain_m": 444,
+      "ridge_bearing_deg": 110
+    }
+  ]
+}
