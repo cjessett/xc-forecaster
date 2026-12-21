@@ -35,7 +35,7 @@ def reference(calendar, patterns, flights, path=REFERENCE):
                 row = read_issue(calendar/source/f"{day}.json",source)
                 if source == "GFS":
                     pair = json.loads((patterns/source/f"{day}.json").read_text())
-                    row.update(synoptic.contrasts(source,day,pair,offset))
+                    row.update(synoptic.contrasts(source,day,pair))
                 values.extend(round(row[k],5) for k in keys)
             writer.writerow(values)
 
@@ -104,10 +104,14 @@ def rank(source, target, rows):
                 closest=matches(comparable),exceptional=matches([r for r in comparable if label(r["km"])]))
 
 
-def build(now, fetch=measure):
+def build(now, fetch=measure, *, flights=None):
+    from xc.publish.guidance import models, estimate, signals
     today = now.astimezone(PACIFIC).date()
     output = dict(as_of=str(today),generated=now.isoformat(),cards=[])
     reference_rows = {s:history(s) for s in KEYS}
+
+    targets = {}
+    fitted = {}
 
     def forecast(item):
         source, offset = item
@@ -121,6 +125,7 @@ def build(now, fetch=measure):
                     or not issue <= datetime.fromisoformat(target["available"]) <= min(now,cutoff)):
                 raise ValueError("wrong day or future issue")
             result = rank(source,target,reference_rows[source])
+            targets[source,day] = target
             card.update(result,issue=target["issue"],valid=target["valid"],
                         available=target["available"],status="experimental")
         except (OSError,ValueError,RuntimeError) as exc:
@@ -130,6 +135,20 @@ def build(now, fetch=measure):
     jobs = [(source,i) for i in range(16) for source in KEYS if source=="GFS" or i<2]
     with ThreadPoolExecutor(max_workers=4) as pool:
         output["cards"] = list(pool.map(forecast,jobs))
+    if flights is not None:
+        for card in output["cards"]:
+            source,day = card["source"],card["day"]
+            if card["status"]!="experimental":
+                continue
+            key = source,season(day)
+            if key not in fitted:
+                fitted[key] = models(*key,flights)
+            card.update(estimate(fitted[key],targets[source,day]))
+
+        def decision(i):
+            return signals(str(today+timedelta(days=i)),i,targets,fetch,now)
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            output["signals"] = list(pool.map(decision,range(4)))
     return output
 
 
@@ -137,7 +156,9 @@ if __name__ == "__main__":
     if sys.argv[1]=="reference":
         reference(*map(Path,sys.argv[2:]))
     else:
-        output = build(datetime.now(UTC))
+        from xc.publish.guidance import archive
+        flights = archive(Path(sys.argv[2])) if len(sys.argv)>2 else None
+        output = build(datetime.now(UTC),flights=flights)
         for card in output["cards"]:
             print(card["source"],card["day"],card["status"],flush=True)
         Path(sys.argv[1]).write_text(json.dumps(output,allow_nan=False))

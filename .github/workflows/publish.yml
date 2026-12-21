@@ -58,7 +58,6 @@ jobs:
           path: inputs/weather
           sparse-checkout: hrrr
       - uses: actions/checkout@v4
-        if: steps.archive.outputs.cache-hit != 'true'
         with:
           repository: cjessett/ridgecast
           persist-credentials: false
@@ -90,7 +89,7 @@ jobs:
       - name: Verify experimental forecast and links
         timeout-minutes: 8
         run: |
-          uv run --locked --with eccodes==2.50.1 python -m xc.publish.outlook web/dist/outlook.json
+          uv run --locked --with eccodes==2.50.1 python -m xc.publish.outlook web/dist/outlook.json inputs/flights
           uv run --offline --locked python - <<'PY'
           import json
           from pathlib import Path
@@ -100,12 +99,17 @@ jobs:
           from datetime import date, timedelta
           expected = [(i,s) for i in range(16) for s in ("HRRR","GFS") if s=="GFS" or i<2]
           assert [(c["offset"],c["source"]) for c in feed["cards"]] == expected
+          assert len(feed["signals"]) == 4
+          assert not any(k in json.dumps(feed) for k in ("pilot_id","flight_id","pilot_name","launch_utc"))
           for card in feed["cards"]:
               assert date.fromisoformat(card["day"]) == date.fromisoformat(feed["as_of"])+timedelta(days=card["offset"])
               if card["status"] == "unavailable":
                   assert set(card) == {"status","source","day","offset"}
                   continue
               assert card["status"] == "experimental" and 0 <= card["rank"] <= 100
+              for key,unit in (("triangle","km"),("launch","minutes")):
+                  values = card[key][unit]
+                  assert len(values)==3 and sorted(values)==values and card[key]["days"]>=30
               assert all(m["day"] in dates for m in card["closest"] + card["exceptional"])
               assert all(m["km"] > 100 for m in card["exceptional"])
           PY
