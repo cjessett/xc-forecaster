@@ -37,3 +37,5 @@ Fit day-balanced quantile regressions with month sine and cosine, adding HRRR wi
 Distance gains are small and intervals miss more flights than nominal. Timing has little consistent improvement over month alone. Both estimates condition on participation and reporting. A first qualifying launch cannot establish lift onset, the end of the soaring window or safety. The distance median describes a pilot scenario, not a daily maximum.
 
 Reproduce from the pinned flights directory and the four extracted and repaired replay directories with `PYTHONPATH=src uv run --offline --locked python -m xc.verification.guidance /tmp/flights /tmp/cal /tmp/syn /tmp/windows /tmp/leads`. Run `uv run --offline --locked pytest -q` and `(cd web && npm test)`. Publish via the existing Pages workflow. An old snapshot is hidden after Pacific midnight.
+
+Scheduled archive checks keep the original forecast command and cache behavior. The new estimates and additional issues are restricted to non-scheduled builds.
