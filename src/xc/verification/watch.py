@@ -60,9 +60,11 @@ def diagnose(train,row):
             for name,value in zip(("actual",*KEYS,"month"),values,strict=True)}
 
 
-def evaluate(labels,rows,reference,*,ensemble=False,omit=None):
+def evaluate(labels,rows,reference,*,ensemble=False,omit=None,members=False):
     dates = sorted(d for d in labels if d!=omit)
-    methods = EXTRAS if ensemble else {"base":()}
+    methods = EXTRAS.copy() if ensemble else {"base":()}
+    if members:
+        methods["members"] = ("light","strong")
     previous = {name:[] for name in methods}
     folds,diagnostics = {},[]
     flags = {}
@@ -99,8 +101,8 @@ def evaluate(labels,rows,reference,*,ensemble=False,omit=None):
                               gained=sum(a and not b for _,a,b in pairs),
                               lost=sum(b and not a for _,a,b in pairs),difference=paired(pairs),
                               yearly_false=yearly,false_difference=paired(negatives))
-    if ensemble:
-        for name in ("mean","spread","joint"):
+    if ensemble or members:
+        for name in methods.keys()-{"base"}:
             key = name+"_adaptive"
             result[key]["vs_adaptive"] = {
                 group: paired([(d,v[key],v["adaptive"]) for d,v in flags.items() if label(labels[d])==y])
